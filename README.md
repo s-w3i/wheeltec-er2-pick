@@ -2,7 +2,7 @@
 
 This handover starts with the physical robot already running. Use a Jetson terminal with the same ROS 2 Jazzy environment, DDS settings and ROS domain as the cameras and MoveIt. Domain 122 was used on the recorded setup.
 
-Give the node a visible target such as `brown paper bag`. Gemini Robotics ER 2 locates it in the head camera, selects an approach, and refines the grasp using the wrist camera. MoveIt opens the gripper, approaches, closes and lifts 75 mm. ER2 compares head and wrist images from before and after the lift. A positive decision sends the robot to `full_robot/table_height_all_zero` with the gripper closed. The task ends there. Placement and release are separate operations.
+Give the node a visible target such as `brown paper bag`. Gemini Robotics ER 2 locates it in the head camera, selects an approach, and refines the grasp using the wrist camera. MoveIt opens the gripper, approaches, closes and lifts 75 mm. After the arm reaches the lift pose, MoveIt sends the robot to `full_robot/table_height_all_zero` with the gripper closed. The task ends there. Placement and release are separate operations.
 
 ## Install once on the Jetson
 
@@ -46,10 +46,9 @@ Change only the target description to select another item. **This command starts
 |---|---|
 | `Reached full_robot/table_height_all_zero` | The carry goal passed joint feedback checks. Confirm the item is still held at the final pose. |
 | ER2 rejects the grasp or MoveIt reports an incomplete trajectory | Read the last rejection and inspect the wrist image and decision in the run directory. Check the selected surface, depth and reach before retrying. |
-| ER2 rejects `after_lift` | The node stops before the carry move with the fingers closed. Check the actual object and the before/after images. A new pickup starts by opening the gripper. |
-| `Awaiting .../confirm_grasp` or `.../confirm_hold` | These prompts belong to supervised mode. For automatic operation use the launch above with the current overlay sourced. |
+| `Awaiting .../confirm_grasp` | This prompt belongs to supervised mode. For automatic operation use the launch above with the current overlay sourced. |
 
-Each run prints its directory under `/tmp/er2-pick-*`. For a hardware issue, save the target text, terminal error, `before_close.png`, `wrist_after_lift.png`, `after_lift.png` and `after_lift.json` when available. They distinguish a rejected vision proposal, a motion failure and a failed retention check. Keep camera records local unless the team intends to share them.
+Each run prints its directory under `/tmp/er2-pick-*`. For a hardware issue, save the target text, terminal error, wrist proposal and `before_close.png` when available. Keep camera records local unless the team intends to share them.
 
 ## If the connectivity check fails
 
@@ -60,14 +59,13 @@ Each run prints its directory under `/tmp/er2-pick-*`. For a hardware issue, sav
 
 ## Optional supervised run
 
-Add `supervised:=true` to the pickup launch if you want to inspect the wrist view before closing and approve the carry after lifting. From a second sourced terminal, call each service only when its matching prompt appears.
+Add `supervised:=true` to the pickup launch if you want to inspect the wrist view before closing. From a second sourced terminal, call the service when the prompt appears.
 
 ```bash
 ros2 service call /wheeltec_er2_pick/confirm_grasp std_srvs/srv/SetBool '{data: true}'
-ros2 service call /wheeltec_er2_pick/confirm_hold std_srvs/srv/SetBool '{data: true}'
 ```
 
-Send `{data: false}` at either prompt to end the sequence at its current pose.
+Send `{data: false}` at the prompt to end the sequence at its current pose.
 
 ## Handover status
 

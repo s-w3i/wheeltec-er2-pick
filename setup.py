@@ -6,7 +6,7 @@ setup(
     package_data={name: ['data/*']},
     data_files=[('share/ament_index/resource_index/packages', ['resource/' + name]),
                 ('share/' + name, ['package.xml', 'README.md']),
-                ('share/' + name + '/launch', ['launch/er2_pick.launch.py'])],
+                ('share/' + name + '/launch', ['launch/er2_pick.launch.py', 'launch/sam3_runtime.sh'])],
     install_requires=['setuptools'], tests_require=['pytest'], zip_safe=False,
     maintainer='usern', maintainer_email='usern@localhost.localdomain',
     description='Two-camera ER2 pickup through MoveIt.', license='LicenseRef-Unspecified',

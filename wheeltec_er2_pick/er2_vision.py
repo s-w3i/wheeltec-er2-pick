@@ -161,7 +161,7 @@ class View:
         reply = self.infer(stage, target, data, context)
         if reply.get('visible') is not True:
             message = f"ER2 rejected {target} at {stage}: {reply.get('reason','not visible')}"
-            if stage in ('wrist', 'side_wrist'):
+            if stage in ('wrist', 'side_wrist', 'handle_trace', 'handle_choice'):
                 raise ValueError(message)
             raise RuntimeError(message)
         return reply
@@ -188,6 +188,78 @@ class View:
         if len(valid)<12 or np.ptp(np.percentile(valid,[10,90]))>.04:
             raise ValueError('ER2 point has mixed or missing foreground depth')
         return self.xyz(y, x, np.median(valid))
+
+    def cord_in_front(self,y,x,normal):
+        """Look for farther measured surfaces on both sides of the traced cord."""
+        h,w=self.depth.shape
+        center=self.depth[y,x]
+        for radius in (8,16,24):
+            flanks=np.rint(np.array([y,x])+np.array([-radius,radius])[:,None]*normal).astype(int)
+            if not all(1<=r<h-1 and 1<=c<w-1 for r,c in flanks):
+                continue
+            for r,c in flanks:
+                patch=self.depth[r-1:r+2,c-1:c+2]
+                valid=patch[np.isfinite(patch)&(patch>.065)&(patch<3)]
+                if len(valid)<5 or np.median(valid)<=center+.004:
+                    break
+            else:
+                return True
+        return False
+
+    def handle_candidates(self, traces, anchor):
+        """Sample ER2's cord centerlines in this frame, keeping depth-supported pixels."""
+        if not isinstance(traces,list) or len(traces)>4:
+            raise ValueError('Expected up to four visible handle segments')
+        h,w=self.depth.shape
+        points=[]
+        sampled=set()
+        depth_ok=foreground_ok=location_ok=0
+        for line in traces:
+            if not isinstance(line,list) or not 2<=len(line)<=32:
+                raise ValueError('Expected a polyline along the cord')
+            pixels=[self.pixel(p) for p in line]
+            for start,end in zip(pixels,pixels[1:]):
+                delta=end-start
+                length=np.linalg.norm(delta)
+                if length==0:
+                    continue
+                normal=np.array([-delta[1],delta[0]])/length
+                centerline=np.linspace(start,end,1+int(length))
+                for offset in (0,-1,1,-2,2,-3,3,-4,4):
+                    for y,x in np.rint(centerline+offset*normal).astype(int):
+                        if not (0<=y<h and 0<=x<w) or (y,x) in sampled:
+                            continue
+                        sampled.add((y,x))
+                        try:
+                            xyz=self.point(y,x,thin=True)
+                        except ValueError:
+                            continue
+                        depth_ok+=1
+                        if not self.cord_in_front(y,x,normal):
+                            continue
+                        foreground_ok+=1
+                        if np.linalg.norm(xyz[:2]-anchor[:2])>=.082:
+                            continue
+                        location_ok+=1
+                        if all((y-r)**2+(x-c)**2>=16**2 for r,c in points):
+                            points.append((y,x))
+        print(f'Handle band: {len(sampled)} sampled, {depth_ok} consistent depth, '
+              f'{foreground_ok} in front of both flanks, {location_ok} within target',flush=True)
+        return [[round(1000*y/(h-1)),round(1000*x/(w-1))] for y,x in points]
+
+    def choose_handle(self,target,points,context):
+        import cv2
+        image=self.image.copy()
+        for idx,p in enumerate(points,1):
+            y,x=self.pixel(p)
+            cv2.circle(image,(x,y),4,(0,255,255),1)
+            cv2.putText(image,str(idx),(max(0,x-14),max(13,y-6)),
+                        cv2.FONT_HERSHEY_SIMPLEX,.4,(0,255,255),1,cv2.LINE_AA)
+        reply=self.infer('handle_choice',target,png(image),dict(context,candidate_points=points))
+        idx=reply.get('candidate_id')
+        if reply.get('visible') is not True or type(idx) is not int or not 1<=idx<=len(points):
+            raise ValueError('ER2 could not select a marked cord point: '+str(reply.get('reason','')))
+        return dict(reply,point=points[idx-1],mode='local_feature',feature='handle')
 
     def cloud(self):
         ys,xs = np.indices(self.depth.shape)

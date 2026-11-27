@@ -20,6 +20,7 @@ from rclpy.action import ActionClient
 from std_srvs.srv import SetBool
 from .er2_vision import Cameras, png
 from .gemini import infer
+from .wrist_mask import head_anchor, load_segmenter, supported_mask
 from rcl_interfaces.srv import GetParameters
 from rclpy.utilities import remove_ros_args
 from .approach import approach_frame, direction, number, side_grasp, width_samples
@@ -77,7 +78,7 @@ class Motion:
                 a.wait_for_server(timeout_sec=8) for a in [self.group,self.execute]):
             raise RuntimeError('MoveIt is unavailable')
 
-    def action(self,client,goal):
+    def action(self,client,goal, *, allow_plan_failure=False):
         h=complete(self.node,client.send_goal_async(goal),6)
         if not h.accepted:
             raise RuntimeError('MoveIt rejected goal')
@@ -86,10 +87,14 @@ class Motion:
         except TimeoutError:
             complete(self.node,h.cancel_goal_async(),5)
             raise
+        if allow_plan_failure and result.result.error_code.val in (-1, -2, -6):
+            return None
         if result.status!=4 or result.result.error_code.val!=1:
             raise RuntimeError(f'MoveIt action failed: {result.result.error_code.val}')
 
-    def joints(self, group, positions):
+        return result.result
+
+    def joints(self, group, positions, *, plan_only=False):
         g=MoveGroup.Goal()
         m=g.request
         m.group_name,m.pipeline_id=group,'ompl'
@@ -102,7 +107,10 @@ class Motion:
             for k,v in positions.items()])]
         g.planning_options.planning_scene_diff.is_diff=True
         g.planning_options.planning_scene_diff.robot_state.is_diff=True
-        self.action(self.group,g)
+        g.planning_options.plan_only = plan_only
+        result = self.action(self.group,g,allow_plan_failure=plan_only)
+        if plan_only and result is not None and result.planned_trajectory.joint_trajectory.points:
+            return result.planned_trajectory
 
     def joint_positions(self):
         req = GetPlanningScene.Request()
@@ -170,9 +178,35 @@ class Motion:
 
 
 
-def inspect_grasp(target,cams,motion,coarse,support,aperture,context,strategy):
+def bag_inspection_plan(aim, yaw, wrist_mount, motion):
+    """Plan an upright camera view of the same target independently of the grasp angles."""
+    orientations = [(45, 0), (30, 0), (60, 0)]
+    orientations.extend((pitch, offset) for offset in (-25, 25, -50, 50) for pitch in (45, 30, 60))
+    ik_count = 0
+    for pitch, offset in orientations:
+        azimuth = yaw + math.radians(offset)
+        forward = direction(azimuth, math.radians(pitch))
+        right = np.array([math.sin(azimuth), -math.cos(azimuth), 0.])
+        for group in ('arm', 'full_robot'):
+            for distance in (.348, .38, .42, .46):
+                eye = approach_frame(aim - distance * forward, forward, right)
+                solution = motion.solve(eye @ wrist_mount, group)
+                if not solution:
+                    continue
+                ik_count += 1
+                trajectory = motion.joints(group, solution, plan_only=True)
+                if trajectory is not None:
+                    print(f'Inspection plan: {group}, {distance:.3f} m, pitch {pitch} deg, '
+                          f'azimuth offset {offset:+d} deg, roll 0 deg', flush=True)
+                    return eye, trajectory
+    raise ValueError(f'No planned bag inspection path across {len(orientations)} directions; '
+                     f'{ik_count} collision-checked IK solutions')
+
+
+def inspect_grasp(target,cams,motion,coarse,support,aperture,context,strategy,segmenter=None):
     angle_deg=number(strategy,'elevation_deg',0,90)
-    side=angle_deg<85
+    bag_view='bag' in target.lower()
+    side=bag_view or angle_deg<85
     tilt=math.radians(angle_deg)
     offset=math.radians(number(strategy,'azimuth_offset_deg',-180,180))
     arm=cams.tf(BASE,'arm_base')[:3,3]
@@ -187,121 +221,143 @@ def inspect_grasp(target,cams,motion,coarse,support,aperture,context,strategy):
     wrist_mount=np.linalg.inv(cams.tf(TIP,optical))
     solution=None
     tool=np.linalg.inv(cams.tf(TIP,'gripper_base'))
-    camera_mount=cams.tf('gripper_base',optical)
-    for observe_group in ('arm','full_robot'):
-        if side:
-            # Position the hand first. Jaw closure stays horizontal and the mounted camera stays above the palm.
-            for stand in (.12,.10,.14,.16):
-                hand=approach_frame(aim-forward*(stand+.1358),forward,lateral)
-                eye=hand@camera_mount
-                target_in_eye=np.linalg.inv(eye)@np.r_[aim,1.]
-                if target_in_eye[2]<=0 or max(abs(target_in_eye[:2]/target_in_eye[2]))>.38:
-                    continue
-                solution=motion.solve(hand@tool,observe_group)
-                if solution:
-                    break
-        else:
-            for distance in (.22,.18,.26,.15):
-                for roll in (0,180,90,-90,45,-45,135,-135):
-                    a=math.radians(roll)
-                    right=-lateral
-                    eye=approach_frame(aim-forward*distance,forward,right*math.cos(a)+np.cross(forward,right)*math.sin(a))
+    # Use optical-center distance; the tool tip has a different origin.
+    minimum_standoff=.34
+    if bag_view:
+        eye, trajectory = bag_inspection_plan(aim, yaw, wrist_mount, motion)
+        motion.action(motion.execute, ExecuteTrajectory.Goal(trajectory=trajectory))
+    else:
+        viewing_direction=forward
+        right=-lateral
+        rolls=(0,) if side else (0,180,90,-90,45,-45,135,-135)
+        for roll in rolls:
+            a=math.radians(roll)
+            axis=right*math.cos(a)+np.cross(viewing_direction,right)*math.sin(a)
+            for observe_group in ('arm','full_robot'):
+                for distance in (minimum_standoff+.008,.38,.42,.46):
+                    eye=approach_frame(aim-viewing_direction*distance,viewing_direction,axis)
                     solution=motion.solve(eye@wrist_mount,observe_group)
                     if solution:
                         break
                 if solution:
                     break
-        if solution:
-            break
-    if not solution:
-        raise ValueError('MoveIt cannot reach an inspection pose along this approach')
-    motion.joints(observe_group,solution)
+            if solution:
+                break
+        if not solution:
+            raise ValueError('MoveIt found no inspection IK at the tested camera distances and rolls')
+        print(f'Inspection IK: {observe_group}, {distance:.3f} m, camera roll {roll} degrees',flush=True)
+        motion.joints(observe_group,solution)
     motion.check_pose(optical,eye)
     wrist=cams.capture('gripper_camera')
     standoff=np.linalg.norm(wrist.tf[:3,3]-aim)
+    if standoff<minimum_standoff:
+        raise ValueError(f"Measured camera-to-target distance {standoff:.3f} m is below the 0.340 m minimum")
+    print(f"Wrist inspection at {standoff:.3f} m from the head-estimated target",flush=True)
     context=dict(context)
     context.update({'head_decision':strategy,'wrist_pixel_size_near_target_mm':round(standoff*1000/wrist.k[0,0],2),
                     'wrist_image_width_px':wrist.depth.shape[1],'wrist_image_height_px':wrist.depth.shape[0],
                     'min_support_clearance_mm':2,'usable_tip_insertion_mm':[2,45 if side else 52]})
     if side:
         context['wrist_visible_round_bands_by_height_mm']=width_samples(wrist.cloud(),coarse,support,wrist)
-    alternatives = []
-    for trial in range(2):
-        proposal=wrist.ask('side_wrist' if side else 'wrist',target,context)
+    allowed = None
+    selection_view = wrist
+    if segmenter is not None:
+        from copy import copy
+        label, mask, score = segmenter.segment(wrist.image, target)
+        allowed = supported_mask(wrist, mask, coarse, support)
+        print(f'SAM 3: {label}, score {score:.3f}, {allowed.sum()} depth-supported target pixels', flush=True)
+        if not allowed.any():
+            raise ValueError('No depth-supported contact pixels inside the SAM 3 target mask')
+        selection_view = copy(wrist)
+        selection_view.image = wrist.image.copy()
+        selection_view.image[allowed] = .6*wrist.image[allowed] + .4*np.array([0,255,150])
+        context['instruction'] = 'Choose a load-bearing contact on a green pixel. Green indicates measured depth on the segmented target.'
+    handle_points=None
+    if 'bag' in target.lower() and 'handle' in target.lower():
+        trace=wrist.ask('handle_trace',target,context)
+        handle_points=wrist.handle_candidates(trace.get('traces'),coarse)
+        if allowed is not None:
+            handle_points = [p for p in handle_points if allowed[tuple(wrist.pixel(p))]]
+        print(f'Wrist found {len(handle_points)} depth-valid handle candidates',flush=True)
+        if not handle_points:
+            raise ValueError('No depth-supported points along the visible handle in this wrist view')
+    attempts = 3 if allowed is not None else 2
+    for trial in range(attempts):
+        proposal=(wrist.choose_handle(target,handle_points,context) if handle_points is not None
+                  else selection_view.ask('side_wrist' if side else 'wrist',target,context))
         try:
-            if side:
-                center,tip,jaw=side_grasp(wrist,proposal,coarse,support,aperture,forward,lateral)
-            else:
-                center,angle,insertion=wrist.grasp(proposal,support,aperture)
-                jaw=np.array([math.cos(angle),math.sin(angle),0.])
-                tip=center+forward*insertion
-            if np.linalg.norm(center[:2]-coarse[:2])>.085:
-                raise ValueError('Wrist point falls outside the localized target area')
-            break
+            if allowed is not None and not allowed[tuple(wrist.pixel(proposal.get('point')))]:
+                raise ValueError('Selected pixel has no depth-supported SAM 3 target surface')
+            return plan_wrist_contact(wrist,proposal,coarse,support,aperture,yaw,angle_deg,
+                                      side,lateral,tool,motion)
         except ValueError as exc:
-            # Give ER2 measured feedback on its own proposed surface point.
-            # These hypothetical paths never cause motion or replace the model's decision.
-            if (side and proposal.get('mode') == 'round_body'
-                    and ('side path' in str(exc) or 'intersect' in str(exc))):
-                depth = number(proposal, 'insertion_mm', 2, 45)
-                for elevation in dict.fromkeys((angle_deg, angle_deg / 2, angle_deg / 4)):
-                    for insertion in (depth, max(2, depth / 2)):
-                        try:
-                            center, _, _ = side_grasp(
-                                wrist, dict(proposal, insertion_mm=insertion), coarse, support, aperture,
-                                direction(yaw, math.radians(elevation)), lateral)
-                        except ValueError:
-                            continue
-                        alternatives.append(dict(elevation_deg=elevation, azimuth_offset_deg=math.degrees(offset),
-                                                 insertion_mm=insertion, point=proposal['point'],
-                                                 contact_height_mm=round((center[2]-support)*1000)))
-                        break
-            if alternatives:
-                context['depth_checked_alternatives_at_this_wrist_point'] = alternatives
-            if trial:
-                if alternatives:
-                    raise ValueError(f'{exc}. Depth-clear alternatives at the observed feature: {alternatives}') from exc
+            if trial + 1 == attempts:
                 raise
             print(f'Checking wrist point again: {exc}',flush=True)
             context['rejected_wrist_point']={'proposal':proposal,'reason':str(exc)}
-    print('Wrist grasp:',proposal['feature'],proposal['insertion_mm'],'mm insertion',flush=True)
-    tool=np.linalg.inv(cams.tf(TIP,'gripper_base'))
-    for group in ('arm','full_robot'):
-        for sign in ((1,) if side else (1,-1)):
-            grasp=approach_frame(tip-forward*.1358,forward,sign*jaw)@tool
-            pre=grasp.copy()
-            pre[:3,3]-=forward*.065
-            solution=motion.solve(pre,group)
-            if solution and motion.solve(grasp,group,seed=solution):
-                break
+
+
+def plan_wrist_contact(wrist,proposal,coarse,support,aperture,yaw,angle_deg,side,lateral,tool,motion):
+    # Keep ER2's point and insertion. A side pinch can approach the same feature at nearby inclinations.
+    elevations=[angle_deg]
+    if side:
+        elevations.extend(a for offset in (-15,15,-30,30)
+                          if 0 <= (a := angle_deg+offset) <= 90)
+    failures=[]
+    for elevation in elevations:
+        forward=direction(yaw,math.radians(elevation))
+        if side:
+            try:
+                center,tip,jaw=side_grasp(wrist,proposal,coarse,support,aperture,forward,lateral)
+            except ValueError as exc:
+                failures.append(f'{elevation:g} deg: {exc}')
+                continue
         else:
-            continue
-        break
-    else:
-        raise ValueError(f'MoveIt cannot reach the pregrasp and grasp at {angle_deg:g} degrees, '
-                         f'{(center[2]-support)*1000:.0f} mm contact height and {proposal["insertion_mm"]} mm insertion')
-    return group,solution,side,pre,grasp,center
+            center,angle,insertion=wrist.grasp(proposal,support,aperture)
+            jaw=np.array([math.cos(angle),math.sin(angle),0.])
+            tip=center+forward*insertion
+        if np.linalg.norm(center[:2]-coarse[:2])>.085:
+            raise ValueError('Wrist point falls outside the localized target area')
+        for group in ('arm','full_robot'):
+            for sign in ((1,) if side else (1,-1)):
+                grasp=approach_frame(tip-forward*.1358,forward,sign*jaw)@tool
+                pre=grasp.copy()
+                pre[:3,3]-=forward*.065
+                solution=motion.solve(pre,group)
+                if solution and motion.solve(grasp,group,seed=solution):
+                    print(f"Wrist grasp: {proposal['feature']}, {proposal['insertion_mm']} mm insertion, "
+                          f"{elevation:g} deg with {group}",flush=True)
+                    return group,solution,side,pre,grasp,center
+        failures.append(f'{elevation:g} deg: no paired pregrasp and grasp IK')
+    raise ValueError('Selected contact has no clear, reachable approach. '+' / '.join(failures))
 
 
-def operation(node, target, cams, motion, directory):
+def operation(node, target, cams, motion, directory, segmenter=None):
     supervised = node.declare_parameter('supervised', False).value
     opened=motion.states['gripper','open']
     aperture=abs(opened['joint7']-opened['joint8'])
     motion.gripper_preset('open')
     head=cams.capture('head_camera')
-    feedback={}
-    for attempt in range(3):
-        anchor=head.ask('head',target,feedback)['point']
-        try:
-            coarse=head.point(*head.pixel(anchor),thin=True)
-            support=head.support_height(coarse)
-            if coarse[2]<=support+.006:
-                raise ValueError('Head anchor sees the table; point on a solid part of the target')
-            break
-        except ValueError as exc:
-            if attempt==2:
-                raise
-            feedback={'rejected_anchor':anchor,'reason':str(exc)}
+    if segmenter is not None:
+        label, mask, score = segmenter.segment(head.image, target)
+        (directory / 'head.png').write_bytes(png(head.image))
+        (directory / 'head_mask.png').write_bytes(png(np.repeat(mask[:, :, None], 3, axis=2).astype(np.uint8)*255))
+        anchor, coarse, support = head_anchor(head, mask)
+        print(f'SAM 3 head: {label}, score {score:.3f}, anchor {anchor}, base XYZ {coarse.round(3)} m', flush=True)
+    else:
+        feedback={}
+        for attempt in range(3):
+            anchor=head.ask('head',target,feedback)['point']
+            try:
+                coarse=head.point(*head.pixel(anchor),thin=True)
+                support=head.support_height(coarse)
+                if coarse[2]<=support+.006:
+                    raise ValueError('Head anchor sees the table; point on a solid part of the target')
+                break
+            except ValueError as exc:
+                if attempt==2:
+                    raise
+                feedback={'rejected_anchor':anchor,'reason':str(exc)}
     cloud=head.cloud()
     nearby=cloud[np.linalg.norm(cloud[:,:2]-coarse[:2],axis=1)<.08]
     top=max(coarse[2],np.percentile(nearby[:,2],99.5))
@@ -319,7 +375,7 @@ def operation(node, target, cams, motion, directory):
         strategy=head.ask('strategy',target,context,mark=anchor)
         try:
             group,solution,side,pre,grasp,center=inspect_grasp(
-                target,cams,motion,coarse,support,aperture,context,strategy)
+                target,cams,motion,coarse,support,aperture,context,strategy,segmenter)
             break
         except ValueError as exc:
             print(f'Grasp proposal rejected: {exc}',flush=True)
@@ -344,24 +400,13 @@ def operation(node, target, cams, motion, directory):
     (directory / 'before_close.png').write_bytes(png(cams.capture('gripper_camera').image))
     if supervised:
         confirm(node, directory / 'before_close.png', 'confirm_grasp')
-    print('Closing fingers and testing retention',flush=True)
+    print('Closing fingers',flush=True)
     motion.gripper_preset('close')
     lift=grasp.copy()
     lift[2,3]+=.075
-    z = motion.joint_positions()['Z_link_joint']
-    if z+.075 <= .493:
-        motion.joints('zaxis',{'Z_link_joint':z+.075})
-    else:
-        motion.cartesian(lift,group)
+    print('Retracting 75 mm vertically with arm',flush=True)
+    motion.cartesian(lift,'arm')
     motion.check_pose(TIP,lift)
-    lifted = cams.capture('head_camera')
-    if supervised:
-        (directory / 'after_lift.png').write_bytes(png(lifted.image))
-        confirm(node, directory / 'after_lift.png', 'confirm_hold')
-    else:
-        # recorded_inference saves this fresh view and the model's decision.
-        (directory / 'wrist_after_lift.png').write_bytes(png(cams.capture('gripper_camera').image))
-        lifted.ask('after_lift', target)
     carry = motion.states['full_robot','table_height_all_zero']
     print('Moving to full_robot/table_height_all_zero',flush=True)
     motion.joints('full_robot', carry)
@@ -437,6 +482,10 @@ def main(argv=None):
         for frame in ('arm_base', 'link2', 'link3', 'link4', 'link5', TIP, 'gripper_base',
                       'gripper_camera_color_optical_frame'):
             cams.tf(BASE, frame)
+        segmenter = None
+        if node.declare_parameter('use_sam3', False).value:
+            segmenter = load_segmenter()
+            print('SAM 3 head and wrist segmenter ready', flush=True)
         if check_only:
             print('Camera, TF, MoveIt and named pose checks passed.')
             return
@@ -446,7 +495,7 @@ def main(argv=None):
         if not key:
             parser.error('set GEMINI_API_KEY before launching pickup')
         cams.ask = recorded_inference(key, directory)
-        operation(node, target, cams, motion, directory)
+        operation(node, target, cams, motion, directory, segmenter)
     finally:
         node.destroy_node()
         rclpy.try_shutdown()
@@ -464,6 +513,8 @@ def recorded_inference(key, directory):
         name = stage if counts[stage] == 1 else f'{stage}-{counts[stage]}'
         (directory / (name + '.png')).write_bytes(image)
         encoded = base64.b64encode(image).decode()
+        if stage == 'strategy' and head_image is None and (directory / 'head.png').is_file():
+            head_image = base64.b64encode((directory / 'head.png').read_bytes()).decode()
         if stage == 'after_lift':
             wrist_pair = [base64.b64encode((directory / name).read_bytes()).decode()
                           for name in ('before_close.png', 'wrist_after_lift.png')]
