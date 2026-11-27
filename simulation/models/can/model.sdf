@@ -1,0 +1,44 @@
+<?xml version='1.0' encoding='utf-8'?>
+<sdf version="1.9">
+  <model name="can">
+    <link name="body">
+      <inertial>
+        <pose>0 0 0.062 0 0 0</pose>
+        <mass>0.36</mass>
+        <inertia>
+          <ixx>0.0005622825</ixx>
+          <iyy>0.0005622825</iyy>
+          <izz>0.000202005</izz>
+          <ixy>0</ixy>
+          <ixz>0</ixz>
+          <iyz>0</iyz>
+        </inertia>
+      </inertial>
+      <collision name="grasp_envelope">
+        <pose>0 0 0.062 0 0 0</pose>
+        <geometry>
+          <cylinder>
+            <radius>0.0335</radius>
+            <length>0.124</length>
+          </cylinder>
+        </geometry>
+        <surface>
+          <friction>
+            <ode>
+              <mu>0.85</mu>
+              <mu2>0.85</mu2>
+            </ode>
+          </friction>
+        </surface>
+      </collision>
+      <visual name="printed_aluminium">
+        <pose>0 0 0 0 0 1.9</pose>
+        <geometry>
+          <mesh>
+            <uri>model://can/can.dae</uri>
+          </mesh>
+        </geometry>
+      </visual>
+    </link>
+  </model>
+</sdf>

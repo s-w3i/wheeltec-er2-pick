@@ -1,0 +1,112 @@
+<?xml version='1.0' encoding='utf-8'?>
+<sdf version="1.9">
+  <model name="bottle">
+    <link name="body">
+      <inertial>
+        <pose>0 0 0.108 0 0 0</pose>
+        <mass>0.32</mass>
+        <inertia>
+          <ixx>0.0013355551999999998</ixx>
+          <iyy>0.0013355551999999998</iyy>
+          <izz>0.00018279039999999998</izz>
+          <ixy>0</ixy>
+          <ixz>0</ixz>
+          <iyz>0</iyz>
+        </inertia>
+      </inertial>
+      <visual name="painted_bottle">
+        <pose>0 0 0 0 0 0</pose>
+        <geometry>
+          <mesh>
+            <uri>model://bottle/bottle.dae</uri>
+          </mesh>
+        </geometry>
+      </visual>
+      <collision name="body_contact">
+        <pose>0 0 0.07500 0 0 0</pose>
+        <geometry>
+          <cylinder>
+            <radius>0.0338</radius>
+            <length>0.15000</length>
+          </cylinder>
+        </geometry>
+        <surface>
+          <friction>
+            <ode>
+              <mu>0.85</mu>
+              <mu2>0.85</mu2>
+            </ode>
+          </friction>
+        </surface>
+      </collision>
+      <collision name="upper_shoulder_contact">
+        <pose>0 0 0.15900 0 0 0</pose>
+        <geometry>
+          <cylinder>
+            <radius>0.029</radius>
+            <length>0.01800</length>
+          </cylinder>
+        </geometry>
+        <surface>
+          <friction>
+            <ode>
+              <mu>0.85</mu>
+              <mu2>0.85</mu2>
+            </ode>
+          </friction>
+        </surface>
+      </collision>
+      <collision name="lower_neck_contact">
+        <pose>0 0 0.17500 0 0 0</pose>
+        <geometry>
+          <cylinder>
+            <radius>0.0225</radius>
+            <length>0.01400</length>
+          </cylinder>
+        </geometry>
+        <surface>
+          <friction>
+            <ode>
+              <mu>0.85</mu>
+              <mu2>0.85</mu2>
+            </ode>
+          </friction>
+        </surface>
+      </collision>
+      <collision name="neck_contact">
+        <pose>0 0 0.19350 0 0 0</pose>
+        <geometry>
+          <cylinder>
+            <radius>0.0157</radius>
+            <length>0.02300</length>
+          </cylinder>
+        </geometry>
+        <surface>
+          <friction>
+            <ode>
+              <mu>0.85</mu>
+              <mu2>0.85</mu2>
+            </ode>
+          </friction>
+        </surface>
+      </collision>
+      <collision name="cap_contact">
+        <pose>0 0 0.21050 0 0 0</pose>
+        <geometry>
+          <cylinder>
+            <radius>0.01775</radius>
+            <length>0.01100</length>
+          </cylinder>
+        </geometry>
+        <surface>
+          <friction>
+            <ode>
+              <mu>0.85</mu>
+              <mu2>0.85</mu2>
+            </ode>
+          </friction>
+        </surface>
+      </collision>
+    </link>
+  </model>
+</sdf>

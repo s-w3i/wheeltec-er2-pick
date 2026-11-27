@@ -1,0 +1,492 @@
+<?xml version='1.0' encoding='utf-8'?>
+<sdf version="1.9">
+  <model name="noodles">
+    <link name="body">
+      <inertial>
+        <pose>0 0 0.053 0 0 0</pose>
+        <mass>0.085</mass>
+        <inertia>
+          <ixx>0.00012652958333333333</ixx>
+          <iyy>0.00012652958333333333</iyy>
+          <izz>9.38825e-05</izz>
+          <ixy>0</ixy>
+          <ixz>0</ixz>
+          <iyz>0</iyz>
+        </inertia>
+      </inertial>
+      <visual name="printed_sleeve">
+        <pose>0 0 0 0 0 0</pose>
+        <geometry>
+          <mesh>
+            <uri>model://noodles/cup.dae</uri>
+          </mesh>
+        </geometry>
+      </visual>
+      <visual name="rolled_paper_rim">
+        <pose>0 0 0 0 0 0</pose>
+        <geometry>
+          <mesh>
+            <uri>model://noodles/rim.obj</uri>
+          </mesh>
+        </geometry>
+        <material>
+          <diffuse>.92 .86 .71 1</diffuse>
+          <ambient>.92 .86 .71 1</ambient>
+        </material>
+      </visual>
+      <visual name="foil_lid">
+        <pose>0 0 0 0 0 0</pose>
+        <geometry>
+          <mesh>
+            <uri>model://noodles/lid.dae</uri>
+          </mesh>
+        </geometry>
+      </visual>
+      <visual name="peel_tab_visual">
+        <pose>.043 0 .1038 0 .045 0</pose>
+        <geometry>
+          <box>
+            <size>.014 .017 .0007</size>
+          </box>
+        </geometry>
+        <material>
+          <diffuse>.7 .56 .40 1</diffuse>
+          <ambient>.7 .56 .40 1</ambient>
+        </material>
+      </visual>
+      <collision name="peel_tab_collision">
+        <pose>.043 0 .1038 0 .045 0</pose>
+        <geometry>
+          <box>
+            <size>.014 .017 .0007</size>
+          </box>
+        </geometry>
+      </collision>
+      <collision name="cup_band_0">
+        <pose>0 0 0.001000 0 0 0</pose>
+        <geometry>
+          <cylinder>
+            <radius>0.029000</radius>
+            <length>0.002000</length>
+          </cylinder>
+        </geometry>
+        <surface>
+          <friction>
+            <ode>
+              <mu>0.85</mu>
+              <mu2>0.85</mu2>
+            </ode>
+          </friction>
+        </surface>
+      </collision>
+      <collision name="cup_band_1">
+        <pose>0 0 0.005000 0 0 0</pose>
+        <geometry>
+          <cylinder>
+            <radius>0.031500</radius>
+            <length>0.006000</length>
+          </cylinder>
+        </geometry>
+        <surface>
+          <friction>
+            <ode>
+              <mu>0.85</mu>
+              <mu2>0.85</mu2>
+            </ode>
+          </friction>
+        </surface>
+      </collision>
+      <collision name="cup_band_2">
+        <pose>0 0 0.010000 0 0 0</pose>
+        <geometry>
+          <cylinder>
+            <radius>0.032296</radius>
+            <length>0.004000</length>
+          </cylinder>
+        </geometry>
+        <surface>
+          <friction>
+            <ode>
+              <mu>0.85</mu>
+              <mu2>0.85</mu2>
+            </ode>
+          </friction>
+        </surface>
+      </collision>
+      <collision name="cup_band_3">
+        <pose>0 0 0.014500 0 0 0</pose>
+        <geometry>
+          <cylinder>
+            <radius>0.032963</radius>
+            <length>0.005000</length>
+          </cylinder>
+        </geometry>
+        <surface>
+          <friction>
+            <ode>
+              <mu>0.85</mu>
+              <mu2>0.85</mu2>
+            </ode>
+          </friction>
+        </surface>
+      </collision>
+      <collision name="cup_band_4">
+        <pose>0 0 0.019500 0 0 0</pose>
+        <geometry>
+          <cylinder>
+            <radius>0.033704</radius>
+            <length>0.005000</length>
+          </cylinder>
+        </geometry>
+        <surface>
+          <friction>
+            <ode>
+              <mu>0.85</mu>
+              <mu2>0.85</mu2>
+            </ode>
+          </friction>
+        </surface>
+      </collision>
+      <collision name="cup_band_5">
+        <pose>0 0 0.024500 0 0 0</pose>
+        <geometry>
+          <cylinder>
+            <radius>0.034444</radius>
+            <length>0.005000</length>
+          </cylinder>
+        </geometry>
+        <surface>
+          <friction>
+            <ode>
+              <mu>0.85</mu>
+              <mu2>0.85</mu2>
+            </ode>
+          </friction>
+        </surface>
+      </collision>
+      <collision name="cup_band_6">
+        <pose>0 0 0.029500 0 0 0</pose>
+        <geometry>
+          <cylinder>
+            <radius>0.035185</radius>
+            <length>0.005000</length>
+          </cylinder>
+        </geometry>
+        <surface>
+          <friction>
+            <ode>
+              <mu>0.85</mu>
+              <mu2>0.85</mu2>
+            </ode>
+          </friction>
+        </surface>
+      </collision>
+      <collision name="cup_band_7">
+        <pose>0 0 0.034500 0 0 0</pose>
+        <geometry>
+          <cylinder>
+            <radius>0.035926</radius>
+            <length>0.005000</length>
+          </cylinder>
+        </geometry>
+        <surface>
+          <friction>
+            <ode>
+              <mu>0.85</mu>
+              <mu2>0.85</mu2>
+            </ode>
+          </friction>
+        </surface>
+      </collision>
+      <collision name="cup_band_8">
+        <pose>0 0 0.039500 0 0 0</pose>
+        <geometry>
+          <cylinder>
+            <radius>0.036667</radius>
+            <length>0.005000</length>
+          </cylinder>
+        </geometry>
+        <surface>
+          <friction>
+            <ode>
+              <mu>0.85</mu>
+              <mu2>0.85</mu2>
+            </ode>
+          </friction>
+        </surface>
+      </collision>
+      <collision name="cup_band_9">
+        <pose>0 0 0.044500 0 0 0</pose>
+        <geometry>
+          <cylinder>
+            <radius>0.037407</radius>
+            <length>0.005000</length>
+          </cylinder>
+        </geometry>
+        <surface>
+          <friction>
+            <ode>
+              <mu>0.85</mu>
+              <mu2>0.85</mu2>
+            </ode>
+          </friction>
+        </surface>
+      </collision>
+      <collision name="cup_band_10">
+        <pose>0 0 0.049500 0 0 0</pose>
+        <geometry>
+          <cylinder>
+            <radius>0.038148</radius>
+            <length>0.005000</length>
+          </cylinder>
+        </geometry>
+        <surface>
+          <friction>
+            <ode>
+              <mu>0.85</mu>
+              <mu2>0.85</mu2>
+            </ode>
+          </friction>
+        </surface>
+      </collision>
+      <collision name="cup_band_11">
+        <pose>0 0 0.054500 0 0 0</pose>
+        <geometry>
+          <cylinder>
+            <radius>0.038889</radius>
+            <length>0.005000</length>
+          </cylinder>
+        </geometry>
+        <surface>
+          <friction>
+            <ode>
+              <mu>0.85</mu>
+              <mu2>0.85</mu2>
+            </ode>
+          </friction>
+        </surface>
+      </collision>
+      <collision name="cup_band_12">
+        <pose>0 0 0.059500 0 0 0</pose>
+        <geometry>
+          <cylinder>
+            <radius>0.039630</radius>
+            <length>0.005000</length>
+          </cylinder>
+        </geometry>
+        <surface>
+          <friction>
+            <ode>
+              <mu>0.85</mu>
+              <mu2>0.85</mu2>
+            </ode>
+          </friction>
+        </surface>
+      </collision>
+      <collision name="cup_band_13">
+        <pose>0 0 0.064500 0 0 0</pose>
+        <geometry>
+          <cylinder>
+            <radius>0.040370</radius>
+            <length>0.005000</length>
+          </cylinder>
+        </geometry>
+        <surface>
+          <friction>
+            <ode>
+              <mu>0.85</mu>
+              <mu2>0.85</mu2>
+            </ode>
+          </friction>
+        </surface>
+      </collision>
+      <collision name="cup_band_14">
+        <pose>0 0 0.069500 0 0 0</pose>
+        <geometry>
+          <cylinder>
+            <radius>0.041111</radius>
+            <length>0.005000</length>
+          </cylinder>
+        </geometry>
+        <surface>
+          <friction>
+            <ode>
+              <mu>0.85</mu>
+              <mu2>0.85</mu2>
+            </ode>
+          </friction>
+        </surface>
+      </collision>
+      <collision name="cup_band_15">
+        <pose>0 0 0.074500 0 0 0</pose>
+        <geometry>
+          <cylinder>
+            <radius>0.041852</radius>
+            <length>0.005000</length>
+          </cylinder>
+        </geometry>
+        <surface>
+          <friction>
+            <ode>
+              <mu>0.85</mu>
+              <mu2>0.85</mu2>
+            </ode>
+          </friction>
+        </surface>
+      </collision>
+      <collision name="cup_band_16">
+        <pose>0 0 0.079500 0 0 0</pose>
+        <geometry>
+          <cylinder>
+            <radius>0.042593</radius>
+            <length>0.005000</length>
+          </cylinder>
+        </geometry>
+        <surface>
+          <friction>
+            <ode>
+              <mu>0.85</mu>
+              <mu2>0.85</mu2>
+            </ode>
+          </friction>
+        </surface>
+      </collision>
+      <collision name="cup_band_17">
+        <pose>0 0 0.084500 0 0 0</pose>
+        <geometry>
+          <cylinder>
+            <radius>0.043333</radius>
+            <length>0.005000</length>
+          </cylinder>
+        </geometry>
+        <surface>
+          <friction>
+            <ode>
+              <mu>0.85</mu>
+              <mu2>0.85</mu2>
+            </ode>
+          </friction>
+        </surface>
+      </collision>
+      <collision name="cup_band_18">
+        <pose>0 0 0.088000 0 0 0</pose>
+        <geometry>
+          <cylinder>
+            <radius>0.043852</radius>
+            <length>0.002000</length>
+          </cylinder>
+        </geometry>
+        <surface>
+          <friction>
+            <ode>
+              <mu>0.85</mu>
+              <mu2>0.85</mu2>
+            </ode>
+          </friction>
+        </surface>
+      </collision>
+      <collision name="cup_band_19">
+        <pose>0 0 0.093500 0 0 0</pose>
+        <geometry>
+          <cylinder>
+            <radius>0.045000</radius>
+            <length>0.009000</length>
+          </cylinder>
+        </geometry>
+        <surface>
+          <friction>
+            <ode>
+              <mu>0.85</mu>
+              <mu2>0.85</mu2>
+            </ode>
+          </friction>
+        </surface>
+      </collision>
+      <collision name="cup_band_20">
+        <pose>0 0 0.098250 0 0 0</pose>
+        <geometry>
+          <cylinder>
+            <radius>0.046000</radius>
+            <length>0.000500</length>
+          </cylinder>
+        </geometry>
+        <surface>
+          <friction>
+            <ode>
+              <mu>0.85</mu>
+              <mu2>0.85</mu2>
+            </ode>
+          </friction>
+        </surface>
+      </collision>
+      <collision name="cup_band_21">
+        <pose>0 0 0.099750 0 0 0</pose>
+        <geometry>
+          <cylinder>
+            <radius>0.046750</radius>
+            <length>0.002500</length>
+          </cylinder>
+        </geometry>
+        <surface>
+          <friction>
+            <ode>
+              <mu>0.85</mu>
+              <mu2>0.85</mu2>
+            </ode>
+          </friction>
+        </surface>
+      </collision>
+      <collision name="cup_band_22">
+        <pose>0 0 0.102000 0 0 0</pose>
+        <geometry>
+          <cylinder>
+            <radius>0.046833</radius>
+            <length>0.002000</length>
+          </cylinder>
+        </geometry>
+        <surface>
+          <friction>
+            <ode>
+              <mu>0.85</mu>
+              <mu2>0.85</mu2>
+            </ode>
+          </friction>
+        </surface>
+      </collision>
+      <collision name="cup_band_23">
+        <pose>0 0 0.103500 0 0 0</pose>
+        <geometry>
+          <cylinder>
+            <radius>0.046583</radius>
+            <length>0.001000</length>
+          </cylinder>
+        </geometry>
+        <surface>
+          <friction>
+            <ode>
+              <mu>0.85</mu>
+              <mu2>0.85</mu2>
+            </ode>
+          </friction>
+        </surface>
+      </collision>
+      <collision name="cup_band_24">
+        <pose>0 0 0.104500 0 0 0</pose>
+        <geometry>
+          <cylinder>
+            <radius>0.046500</radius>
+            <length>0.001000</length>
+          </cylinder>
+        </geometry>
+        <surface>
+          <friction>
+            <ode>
+              <mu>0.85</mu>
+              <mu2>0.85</mu2>
+            </ode>
+          </friction>
+        </surface>
+      </collision>
+    </link>
+  </model>
+</sdf>

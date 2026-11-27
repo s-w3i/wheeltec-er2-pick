@@ -1,0 +1,418 @@
+<?xml version='1.0' encoding='utf-8'?>
+<sdf version="1.9">
+  <model name="paper_bag">
+    <link name="bag">
+      <inertial>
+        <pose>0 0 0.072 0 0 0</pose>
+        <mass>0.032</mass>
+        <inertia>
+          <ixx>0.000112</ixx>
+          <iyy>0.000086</iyy>
+          <izz>0.000068</izz>
+          <ixy>0</ixy>
+          <ixz>0</ixz>
+          <iyz>0</iyz>
+        </inertia>
+      </inertial>
+      <visual name="folded_kraft_shell">
+        <geometry>
+          <mesh>
+            <uri>model://paper_bag/shell.dae</uri>
+          </mesh>
+        </geometry>
+      </visual>
+      <collision name="base_collision">
+        <pose>0 0 0.001 0 0 0</pose>
+        <geometry>
+          <box>
+            <size>0.063 0.111 0.002</size>
+          </box>
+        </geometry>
+        <surface>
+          <friction>
+            <ode>
+              <mu>0.8</mu>
+              <mu2>0.8</mu2>
+            </ode>
+          </friction>
+        </surface>
+      </collision>
+      <collision name="front_collision">
+        <pose>-0.032 0 0.0665 0 0 0</pose>
+        <geometry>
+          <box>
+            <size>0.002 0.114 0.131</size>
+          </box>
+        </geometry>
+        <surface>
+          <friction>
+            <ode>
+              <mu>0.8</mu>
+              <mu2>0.8</mu2>
+            </ode>
+          </friction>
+        </surface>
+      </collision>
+      <visual name="front_strap_0_visual">
+        <pose>-0.031 -0.025 0.142 1.570796 0 0</pose>
+        <geometry>
+          <box>
+            <size>0.0028 0.0455 0.007</size>
+          </box>
+        </geometry>
+        <material>
+          <diffuse>0.65 0.46 0.275 1</diffuse>
+          <ambient>0.60 0.43 0.26 1</ambient>
+        </material>
+      </visual>
+      <collision name="front_strap_0_collision">
+        <pose>-0.031 -0.025 0.142 1.570796 0 0</pose>
+        <geometry>
+          <box>
+            <size>0.0028 0.0455 0.007</size>
+          </box>
+        </geometry>
+        <surface>
+          <friction>
+            <ode>
+              <mu>0.8</mu>
+              <mu2>0.8</mu2>
+            </ode>
+          </friction>
+        </surface>
+      </collision>
+      <visual name="front_strap_1_visual">
+        <pose>-0.031 -0.022 0.1675 0.8621701 0 0</pose>
+        <geometry>
+          <box>
+            <size>0.0028 0.01071954 0.007</size>
+          </box>
+        </geometry>
+        <material>
+          <diffuse>0.65 0.46 0.275 1</diffuse>
+          <ambient>0.60 0.43 0.26 1</ambient>
+        </material>
+      </visual>
+      <collision name="front_strap_1_collision">
+        <pose>-0.031 -0.022 0.1675 0.8621701 0 0</pose>
+        <geometry>
+          <box>
+            <size>0.0028 0.01071954 0.007</size>
+          </box>
+        </geometry>
+        <surface>
+          <friction>
+            <ode>
+              <mu>0.8</mu>
+              <mu2>0.8</mu2>
+            </ode>
+          </friction>
+        </surface>
+      </collision>
+      <visual name="front_strap_2_visual">
+        <pose>-0.031 0 0.171 0 0 0</pose>
+        <geometry>
+          <box>
+            <size>0.0028 0.0395 0.007</size>
+          </box>
+        </geometry>
+        <material>
+          <diffuse>0.65 0.46 0.275 1</diffuse>
+          <ambient>0.60 0.43 0.26 1</ambient>
+        </material>
+      </visual>
+      <collision name="front_strap_2_collision">
+        <pose>-0.031 0 0.171 0 0 0</pose>
+        <geometry>
+          <box>
+            <size>0.0028 0.0395 0.007</size>
+          </box>
+        </geometry>
+        <surface>
+          <friction>
+            <ode>
+              <mu>0.8</mu>
+              <mu2>0.8</mu2>
+            </ode>
+          </friction>
+        </surface>
+      </collision>
+      <visual name="front_strap_3_visual">
+        <pose>-0.031 0.022 0.1675 -0.8621701 0 0</pose>
+        <geometry>
+          <box>
+            <size>0.0028 0.01071954 0.007</size>
+          </box>
+        </geometry>
+        <material>
+          <diffuse>0.65 0.46 0.275 1</diffuse>
+          <ambient>0.60 0.43 0.26 1</ambient>
+        </material>
+      </visual>
+      <collision name="front_strap_3_collision">
+        <pose>-0.031 0.022 0.1675 -0.8621701 0 0</pose>
+        <geometry>
+          <box>
+            <size>0.0028 0.01071954 0.007</size>
+          </box>
+        </geometry>
+        <surface>
+          <friction>
+            <ode>
+              <mu>0.8</mu>
+              <mu2>0.8</mu2>
+            </ode>
+          </friction>
+        </surface>
+      </collision>
+      <visual name="front_strap_4_visual">
+        <pose>-0.031 0.025 0.142 -1.570796 0 0</pose>
+        <geometry>
+          <box>
+            <size>0.0028 0.0455 0.007</size>
+          </box>
+        </geometry>
+        <material>
+          <diffuse>0.65 0.46 0.275 1</diffuse>
+          <ambient>0.60 0.43 0.26 1</ambient>
+        </material>
+      </visual>
+      <collision name="front_strap_4_collision">
+        <pose>-0.031 0.025 0.142 -1.570796 0 0</pose>
+        <geometry>
+          <box>
+            <size>0.0028 0.0455 0.007</size>
+          </box>
+        </geometry>
+        <surface>
+          <friction>
+            <ode>
+              <mu>0.8</mu>
+              <mu2>0.8</mu2>
+            </ode>
+          </friction>
+        </surface>
+      </collision>
+      <collision name="back_collision">
+        <pose>0.032 0 0.0665 0 0 0</pose>
+        <geometry>
+          <box>
+            <size>0.002 0.114 0.131</size>
+          </box>
+        </geometry>
+        <surface>
+          <friction>
+            <ode>
+              <mu>0.8</mu>
+              <mu2>0.8</mu2>
+            </ode>
+          </friction>
+        </surface>
+      </collision>
+      <visual name="back_strap_0_visual">
+        <pose>0.031 -0.025 0.142 1.570796 0 0</pose>
+        <geometry>
+          <box>
+            <size>0.0028 0.0455 0.007</size>
+          </box>
+        </geometry>
+        <material>
+          <diffuse>0.65 0.46 0.275 1</diffuse>
+          <ambient>0.60 0.43 0.26 1</ambient>
+        </material>
+      </visual>
+      <collision name="back_strap_0_collision">
+        <pose>0.031 -0.025 0.142 1.570796 0 0</pose>
+        <geometry>
+          <box>
+            <size>0.0028 0.0455 0.007</size>
+          </box>
+        </geometry>
+        <surface>
+          <friction>
+            <ode>
+              <mu>0.8</mu>
+              <mu2>0.8</mu2>
+            </ode>
+          </friction>
+        </surface>
+      </collision>
+      <visual name="back_strap_1_visual">
+        <pose>0.031 -0.022 0.1675 0.8621701 0 0</pose>
+        <geometry>
+          <box>
+            <size>0.0028 0.01071954 0.007</size>
+          </box>
+        </geometry>
+        <material>
+          <diffuse>0.65 0.46 0.275 1</diffuse>
+          <ambient>0.60 0.43 0.26 1</ambient>
+        </material>
+      </visual>
+      <collision name="back_strap_1_collision">
+        <pose>0.031 -0.022 0.1675 0.8621701 0 0</pose>
+        <geometry>
+          <box>
+            <size>0.0028 0.01071954 0.007</size>
+          </box>
+        </geometry>
+        <surface>
+          <friction>
+            <ode>
+              <mu>0.8</mu>
+              <mu2>0.8</mu2>
+            </ode>
+          </friction>
+        </surface>
+      </collision>
+      <visual name="back_strap_2_visual">
+        <pose>0.031 0 0.171 0 0 0</pose>
+        <geometry>
+          <box>
+            <size>0.0028 0.0395 0.007</size>
+          </box>
+        </geometry>
+        <material>
+          <diffuse>0.65 0.46 0.275 1</diffuse>
+          <ambient>0.60 0.43 0.26 1</ambient>
+        </material>
+      </visual>
+      <collision name="back_strap_2_collision">
+        <pose>0.031 0 0.171 0 0 0</pose>
+        <geometry>
+          <box>
+            <size>0.0028 0.0395 0.007</size>
+          </box>
+        </geometry>
+        <surface>
+          <friction>
+            <ode>
+              <mu>0.8</mu>
+              <mu2>0.8</mu2>
+            </ode>
+          </friction>
+        </surface>
+      </collision>
+      <visual name="back_strap_3_visual">
+        <pose>0.031 0.022 0.1675 -0.8621701 0 0</pose>
+        <geometry>
+          <box>
+            <size>0.0028 0.01071954 0.007</size>
+          </box>
+        </geometry>
+        <material>
+          <diffuse>0.65 0.46 0.275 1</diffuse>
+          <ambient>0.60 0.43 0.26 1</ambient>
+        </material>
+      </visual>
+      <collision name="back_strap_3_collision">
+        <pose>0.031 0.022 0.1675 -0.8621701 0 0</pose>
+        <geometry>
+          <box>
+            <size>0.0028 0.01071954 0.007</size>
+          </box>
+        </geometry>
+        <surface>
+          <friction>
+            <ode>
+              <mu>0.8</mu>
+              <mu2>0.8</mu2>
+            </ode>
+          </friction>
+        </surface>
+      </collision>
+      <visual name="back_strap_4_visual">
+        <pose>0.031 0.025 0.142 -1.570796 0 0</pose>
+        <geometry>
+          <box>
+            <size>0.0028 0.0455 0.007</size>
+          </box>
+        </geometry>
+        <material>
+          <diffuse>0.65 0.46 0.275 1</diffuse>
+          <ambient>0.60 0.43 0.26 1</ambient>
+        </material>
+      </visual>
+      <collision name="back_strap_4_collision">
+        <pose>0.031 0.025 0.142 -1.570796 0 0</pose>
+        <geometry>
+          <box>
+            <size>0.0028 0.0455 0.007</size>
+          </box>
+        </geometry>
+        <surface>
+          <friction>
+            <ode>
+              <mu>0.8</mu>
+              <mu2>0.8</mu2>
+            </ode>
+          </friction>
+        </surface>
+      </collision>
+      <collision name="left_gusset_0_collision">
+        <pose>-0.016 -0.052 0.067 0 0 0.3028849</pose>
+        <geometry>
+          <box>
+            <size>0.03352611 0.002 0.13</size>
+          </box>
+        </geometry>
+        <surface>
+          <friction>
+            <ode>
+              <mu>0.8</mu>
+              <mu2>0.8</mu2>
+            </ode>
+          </friction>
+        </surface>
+      </collision>
+      <collision name="left_gusset_1_collision">
+        <pose>0.016 -0.052 0.067 0 0 -0.3028849</pose>
+        <geometry>
+          <box>
+            <size>0.03352611 0.002 0.13</size>
+          </box>
+        </geometry>
+        <surface>
+          <friction>
+            <ode>
+              <mu>0.8</mu>
+              <mu2>0.8</mu2>
+            </ode>
+          </friction>
+        </surface>
+      </collision>
+      <collision name="right_gusset_0_collision">
+        <pose>-0.016 0.052 0.067 0 0 -0.3028849</pose>
+        <geometry>
+          <box>
+            <size>0.03352611 0.002 0.13</size>
+          </box>
+        </geometry>
+        <surface>
+          <friction>
+            <ode>
+              <mu>0.8</mu>
+              <mu2>0.8</mu2>
+            </ode>
+          </friction>
+        </surface>
+      </collision>
+      <collision name="right_gusset_1_collision">
+        <pose>0.016 0.052 0.067 0 0 0.3028849</pose>
+        <geometry>
+          <box>
+            <size>0.03352611 0.002 0.13</size>
+          </box>
+        </geometry>
+        <surface>
+          <friction>
+            <ode>
+              <mu>0.8</mu>
+              <mu2>0.8</mu2>
+            </ode>
+          </friction>
+        </surface>
+      </collision>
+    </link>
+  </model>
+</sdf>

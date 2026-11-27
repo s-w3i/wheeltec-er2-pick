@@ -1,0 +1,96 @@
+<?xml version='1.0' encoding='utf-8'?>
+<sdf version="1.9">
+  <world name="tabletop">
+    <plugin filename="gz-sim-physics-system" name="gz::sim::systems::Physics">
+      <engine><filename>gz-physics-bullet-featherstone-plugin</filename></engine>
+    </plugin>
+    <plugin filename="gz-sim-user-commands-system" name="gz::sim::systems::UserCommands" />
+    <plugin filename="gz-sim-scene-broadcaster-system" name="gz::sim::systems::SceneBroadcaster" />
+    <plugin filename="gz-sim-sensors-system" name="gz::sim::systems::Sensors">
+      <render_engine>ogre2</render_engine>
+    </plugin>
+    <physics name="tabletop_step" type="ignored">
+      <max_step_size>.001</max_step_size>
+      <real_time_factor>1</real_time_factor>
+    </physics>
+    <scene>
+      <ambient>.55 .55 .55 1</ambient>
+      <background>.76 .81 .83 1</background>
+      <shadows>true</shadows>
+    </scene>
+    <light name="key" type="directional">
+      <pose>0 0 3 0 0 0</pose>
+      <direction>-.5 .4 -1</direction>
+      <diffuse>.95 .91 .86 1</diffuse>
+      <specular>.35 .35 .35 1</specular>
+      <cast_shadows>true</cast_shadows>
+    </light>
+    <model name="floor">
+      <static>true</static>
+      <link name="floor">
+        <visual name="slab_visual">
+          <pose>0 0 -.025 0 0 0</pose>
+          <geometry>
+            <box>
+              <size>8 8 .05</size>
+            </box>
+          </geometry>
+          <material>
+            <diffuse>.56 .59 .60 1</diffuse>
+            <ambient>.56 .59 .60 1</ambient>
+          </material>
+        </visual>
+        <collision name="slab_collision">
+          <pose>0 0 -.025 0 0 0</pose>
+          <geometry>
+            <box>
+              <size>8 8 .05</size>
+            </box>
+          </geometry>
+        </collision>
+      </link>
+    </model>
+    <include>
+      <uri>model://worktable</uri>
+      <pose>0.75 0.035 0 0 0 0</pose>
+    </include>
+    <include>
+      <uri>model://bottle</uri>
+      <pose>0.6 0.25 0.682 0 0 0</pose>
+    </include>
+    <include>
+      <uri>model://can</uri>
+      <pose>0.55 0.09 0.682 0 0 0</pose>
+    </include>
+    <include>
+      <uri>model://noodles_mini</uri>
+      <pose>0.62 -0.075 0.682 0 0 0</pose>
+    </include>
+    <include>
+      <uri>model://paper_bag</uri>
+      <pose>0.65 -0.245 0.682 0 0 0.28</pose>
+    </include>
+    <model name="overview_camera">
+      <static>true</static>
+      <pose>1.77 -1.78 1.45 0 0.278 2.265</pose>
+      <link name="overview">
+        <sensor name="overview" type="camera">
+          <topic>/tabletop/overview</topic>
+          <update_rate>3</update_rate>
+          <always_on>true</always_on>
+          <camera>
+            <horizontal_fov>1.05</horizontal_fov>
+            <image>
+              <width>1100</width>
+              <height>780</height>
+            </image>
+            <clip>
+              <near>0.1</near>
+              <far>8</far>
+            </clip>
+          </camera>
+        </sensor>
+      </link>
+    </model>
+  </world>
+</sdf>

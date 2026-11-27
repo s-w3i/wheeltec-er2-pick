@@ -1,4 +1,38 @@
-# ER2 pickup on the Wheeltec robot
+# Wheeltec Gazebo simulation and ER2 pickup
+
+This branch runs the Wheeltec robot in Gazebo Harmonic with ROS 2 Jazzy and MoveIt. Both terminals use the picker package at the root of this checkout. The tabletop scene includes a paper bag, bottle, can and small noodle cup. MoveIt loads the robot and its named poses. Gazebo supplies the scene, camera streams, controllers and object contacts.
+
+## Start the simulation
+
+Run in a Linux desktop terminal with Docker and X11 access:
+
+```bash
+git clone --branch gazebo-er2 --single-branch https://github.com/s-w3i/wheeltec-er2-pick.git
+cd wheeltec-er2-pick
+./simulation/run.sh
+```
+
+Use `./simulation/run.sh --headless` for a server without Gazebo GUI or RViz. The first launch builds the container image. Wait for the trajectory controllers to start.
+
+## Run ER2 in a second terminal
+
+From the checkout root:
+
+```bash
+python3 simulation/er2_pick.py "paper bag"
+```
+
+The wrapper launches `er2_pick.launch.py use_sim_time:=true` in the running simulation container. It reads `GEMINI_API_KEY` from your shell or asks for it at a hidden prompt. Change the target text to pick another item. Simulation uses the ER2 vision path by default. The hardware SAM 3 runtime is external to the Docker image.
+
+To check cameras, TF and MoveIt without motion or an API key:
+
+```bash
+docker exec wheeltec-tabletop bash -c 'source /tmp/er2_ws/install/setup.bash && ros2 launch wheeltec_er2_pick er2_pick.launch.py use_sim_time:=true check_only:=true'
+```
+
+Stop the twin with Ctrl+C in the first terminal or `docker stop -t 15 wheeltec-tabletop`. The simulator uses ROS domain 73 inside its own container. Model sources and adaptations are documented in [simulation/ASSETS.md](simulation/ASSETS.md).
+
+## Hardware handover
 
 This handover starts with the physical robot already running. Use a Jetson terminal with the same ROS 2 Jazzy environment, DDS settings and ROS domain as the cameras and MoveIt. Domain 122 was used on the recorded setup.
 
